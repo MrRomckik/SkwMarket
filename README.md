@@ -77,7 +77,7 @@ gradle/               Version catalog and Gradle wrapper
 
 ## Installation
 
-1. Go to the [Releases](https://github.com) page.
+1. Go to the [Releases](https://github.com/MrRomckik/SkwMarket/releases) page.
 2. Download the latest `.apk` file under **Assets**.
 3. Open it on your Android device (**Android 2.2** or higher required) and allow installation from unknown sources if prompted.
 
