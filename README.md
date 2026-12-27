@@ -1,124 +1,122 @@
 # SkwMarket
 
-Магазин приложений для старых Android-устройств.
+An app marketplace built for legacy and modern Android devices (supporting **Android 2.2 Froyo / API 8** and above).
 
-Проект состоит из Android-приложения и общей библиотеки `core` на чистом Java. Приложение показывает каталог, проверяет совместимость приложений с конкретным устройством, подбирает подходящую версию и строит план обновлений. Сейчас это работающий интерфейс на демо-данных: сетевых запросов нет, все экраны работают локально.
+The project consists of a lightweight Android client (`app`) and a pure Java core library (`core`). It fetches applications (currently using **F-Droid** and **4PDA** as temporary sources), inspects device hardware, checks app compatibility, resolves the best matching version, and builds an update plan.
 
-## Приложение (модуль app)
+---
 
-Одно активити с четырьмя вкладками: «Каталог», «Обновления», «Чаты», «Профиль».
+## Android Application (`app`)
 
-Каталог:
-- поиск по названию, пакету и описанию;
-- фильтр по категориям: все, утилиты, игры, связь, мультимедиа, система;
-- карточки приложений с вердиктом совместимости («Подходит», «Предупреждения», «Не подходит»), причинами и кнопкой действия.
+A single-activity interface with four main tabs: **Catalog**, **Updates**, **Chats**, and **Profile**.
 
-Карточка приложения:
-- описание, выбранная версия, её размер и минимальный Android;
-- причины вердикта;
-- отзывы с оценкой, отметкой «Запустилось / Работает с проблемами / Падает / Не установилось» и снимком устройства автора.
+- **Catalog:**
+  - Search by app name, package name, or description.
+  - Filter by category: *All*, *Utilities*, *Games*, *Communication*, *Multimedia*, *System*.
+  - App cards with compatibility verdicts (*Compatible*, *Warnings*, *Incompatible*), detailed reasons, and action buttons.
+- **App Details:**
+  - App description, selected version, APK size, and minimum required Android version.
+  - Detailed breakdown of compatibility verdict reasons.
+  - User reviews with ratings, status tags (*Works / Works with issues / Crashes / Failed to install*), and author device snapshots.
+- **Updates:**
+  - Update plan for installed applications.
+  - List of skipped newer versions that are incompatible with the current device, along with explanations.
+  - One-tap **Update All** action.
+- **Chats:**
+  - Support chat, group discussions, and direct messages.
+- **Profile:**
+  - User account card with sign-in and registration options.
+  - Real-time device hardware summary collected via `Build`, `ActivityManager`, `StatFs`, and `DisplayMetrics`: manufacturer, model, Android version, API level, CPU ABI, screen density, RAM, and free storage.
+  - User role system: *Newbie*, *Member*, *Regular*, *Sponsor*, *Admin*, *Creator*.
 
-Обновления:
-- план обновлений для установленных приложений;
-- список пропущенных новых версий, которые не подходят устройству, с причиной;
-- кнопка «Обновить всё».
+The UI is written in pure Java using only native Android system APIs — without AndroidX or third-party UI libraries. It features a dark theme with purple accents and full Russian localization (`strings.xml`).
 
-Чаты:
-- чат поддержки, групповой и личный диалог;
-- просмотр переписки; отправка сообщений отключена, так как приложение работает в режиме гостя.
+---
 
-Профиль:
-- карточка гостя с кнопками входа и регистрации;
-- характеристики устройства: производитель, модель, версия Android, API, ABI, плотность экрана, ОЗУ, свободное место;
-- список ролей: Новичок, Участник, Постоянник, Спонсор, Админ, Создатель.
+## Core Library (`core`)
 
-При первом запуске показывается приветственное окно с данными устройства и выбором «Продолжить гостем» или «Войти». Повторно оно не появляется.
+A standalone pure Java library (`java-library`) with zero Android dependencies and JUnit 4 JVM tests. Written in Java 6/7 style (without lambdas or streams) to ensure full compatibility with legacy Android runtimes.
 
-Что настоящее, а что демонстрационное:
-- профиль устройства собирается из реальных данных: `Build`, `ActivityManager`, `StatFs`, `DisplayMetrics`;
-- проверка совместимости, выбор версии и план обновлений считаются ядром по этому профилю;
-- каталог из 8 приложений, отзывы, чаты и список установленных приложений — демо-данные из `DemoData`;
-- кнопки входа, регистрации, скачивания, установки, обновления и отправки сообщений показывают уведомление «Демо-режим».
+### Packages
+- `device` — `DeviceProfile` (full hardware profile), `DeviceInfo` (short summary), and `Abi` (known architectures and ABI intersection matching).
+- `json` — Custom lightweight JSON parser and writer with canonical key-sorted output.
+- `catalog` — `CatalogIndex`, `AppEntry`, `AppVersion`, and `IndexJson` (v1 catalog index schema codec).
+- `compat` — `CompatibilityEngine` and compatibility rules producing verdicts and reason lists.
+- `resolve` — `VersionResolver` for selecting the optimal app version (`Selection`) and generating update plans (`UpdatePlan`, `UpdateItem`).
+- `integrity` — `Sha256`, `SignatureVerifier` (RSA/SHA-256), `IndexVerifier` (detached index signature verification), `ApkInspector`, and `ApkInfo`.
+- `crypto` — `Hmac` (SHA-1 & SHA-256 with constant-time comparison) and `Pbkdf2` (HMAC-SHA1, RFC 2898).
+- `protocol` — Data models for server communication (`Rank`, `StaffRole`, `WorksResult`, `DeviceSnapshot`, `UserPublic`, `Review`, `Message`, `Chat`) with JSON serialization.
+- `util` — `Hex` utilities.
 
-Интерфейс написан на Java только на системных API, без AndroidX и сторонних библиотек. Тёмная тема с фиолетовым акцентом, все строки на русском языке вынесены в `strings.xml`.
+### Compatibility & Resolution Rules
+- **Incompatible:** `minSdk` is higher than the device's API level, `maxSdk` is lower than the device's API level, or the app contains native libraries with no ABI matching the device.
+- **Warnings:** Low RAM, low OpenGL ES version, insufficient free storage (APK size + 10 MB buffer), unsupported screen density, or existing user crash/issue reports for the exact device model.
+- **Version Selection:** Picks the compatible version with the highest `versionCode`. If none are strictly compatible, selects the best version with warnings. Incompatible versions are never selected.
 
-## Ядро (модуль core)
+The `core` module is covered by **61 unit tests** validating catalog parsing, JSON serialization, compatibility rules, version resolution, update plans, integrity verification, cryptography, and protocol models.
 
-Чистый Java без Android API, собирается как `java-library`, тесты — JUnit 4 на JVM. Код написан в стиле Java 6/7 без лямбд и стримов, чтобы библиотека работала на старых версиях Android.
+---
 
-Пакеты:
+## Project Structure
 
-- `device` — `DeviceProfile` (полный профиль устройства), `DeviceInfo` (краткое описание), `Abi` (известные архитектуры и пересечение списков ABI)
-- `json` — собственный JSON-парсер и писатель, включая канонический вывод с сортировкой ключей
-- `catalog` — `CatalogIndex`, `AppEntry`, `AppVersion` и `IndexJson`: кодек индекса каталога схемы v1, чтение и запись JSON
-- `compat` — `CompatibilityEngine` и правила совместимости: вердикт и список причин
-- `resolve` — `VersionResolver`: выбор лучшей версии для устройства (`Selection`) и план обновлений (`UpdatePlan`, `UpdateItem`)
-- `integrity` — `Sha256`, `SignatureVerifier` (RSA/SHA-256), `IndexVerifier` (проверка отсоединённой подписи индекса), интерфейс `ApkInspector` и `ApkInfo`
-- `crypto` — `Hmac` (SHA-1 и SHA-256, сравнение за постоянное время) и `Pbkdf2` (HMAC-SHA1, RFC 2898)
-- `protocol` — модели данных для обмена с сервером: `Rank`, `StaffRole`, `WorksResult`, `DeviceSnapshot`, `UserPublic`, `Review`, `Message`, `Chat`, с сериализацией в JSON и обратно
-- `util` — `Hex`
-
-Правила совместимости:
-
-- несовместимо: `minSdk` выше версии устройства, `maxSdk` ниже версии устройства, у приложения есть нативный код и ни один ABI не совпадает с устройством;
-- предупреждения: мало ОЗУ, низкая версия OpenGL ES, мало свободного места (размер APK плюс 10 МБ запаса), плотность экрана не входит в поддерживаемые, есть жалобы пользователей на эту модель устройства.
-
-Выбор версии: среди совместимых берётся версия с наибольшим `versionCode`; если совместимых нет — лучшая из версий с предупреждениями; несовместимые не выбираются никогда.
-
-В ядре 61 тест: каталог и JSON, правила совместимости, выбор версии и план обновлений, устройство, целостность и подписи, криптография, протокол.
-
-## Структура
-
-```
-app/                  Android-приложение
+```text
+app/                  Android client application
   src/main/java/com/skwayzi/skwmarket/
-    MainActivity.java          экраны, вкладки, диалоги
-    DeviceProfileCollector.java  сбор профиля устройства
-    DemoData.java              демо-каталог, отзывы, чаты, установленные приложения
-    Ui.java                    мелкие помощники для View
-  src/main/res/                разметка, строки, стили, цвета, иконки
-core/                 библиотека на чистом Java
+    MainActivity.java            Screens, tabs, dialogs
+    DeviceProfileCollector.java  Device hardware & OS profile collector
+    Ui.java                      View helper utilities
+  src/main/res/                Layouts, strings, styles, colors, icons
+core/                 Pure Java core library
   src/main/java/com/skwayzi/skwmarket/core/
     device/ catalog/ compat/ resolve/ integrity/ crypto/ protocol/ json/ util/
-  src/test/java/...            тесты JUnit 4
-gradle/               версии зависимостей и Gradle wrapper
+  src/test/java/...            JUnit 4 unit tests
+gradle/               Version catalog and Gradle wrapper
 ```
 
-## Требования
+---
 
-- JDK (Gradle настроен на toolchain 25, при необходимости скачает его сам)
-- Android SDK для сборки приложения
+## Installation
 
-## Сборка
+1. Go to the [Releases](https://github.com) page.
+2. Download the latest `.apk` file under **Assets**.
+3. Open it on your Android device (**Android 2.2** or higher required) and allow installation from unknown sources if prompted.
 
-Проверить ядро:
+---
 
-```
+## Building from Source
+
+### Requirements
+- JDK (Gradle is configured for toolchain 25 and will download it automatically if needed)
+- Android SDK
+
+### Commands
+Run core unit tests:
+```bash
 ./gradlew :core:test
 ```
 
-Собрать debug-версию приложения:
-
-```
+Build debug APK:
+```bash
 ./gradlew :app:assembleDebug
 ```
 
-Установить на подключённое устройство или эмулятор:
-
-```
+Install directly to a connected device or emulator:
+```bash
 ./gradlew :app:installDebug
 ```
 
-## Технологии
+---
 
-- Java, Gradle 9.5, Android Gradle Plugin 9.3
-- Android SDK: минимальная версия Android 2.2 (API 8), targetSdk 36, compileSdk 37
-- JUnit 4
+## Tech Stack
 
-## Планы
+- **Language:** Java
+- **Build System:** Gradle 9.5, Android Gradle Plugin 9.3
+- **Android SDK:** `minSdk 8` (Android 2.2), `targetSdk 36`, `compileSdk 37`
+- **Testing:** JUnit 4
 
-- загрузка каталога по сети вместо демо-данных;
-- скачивание и установка APK с проверкой SHA-256 и подписи;
-- аккаунты, отзывы и оценки совместимости;
-- мессенджер и чат поддержки;
-- выбор темы и языков интерфейса.
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
