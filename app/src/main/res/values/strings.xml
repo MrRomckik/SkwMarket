@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SkwMarket Legacy</string>
+
+    <!-- Шапка -->
+    <string name="header_title">SkwMarket</string>
+    <string name="header_badge">Legacy</string>
+    <string name="device_summary">%1$s · Android %2$s · API %3$d</string>
+    <string name="search_hint">Поиск по каталогу</string>
+
+    <!-- Табы -->
+    <string name="tab_catalog">Каталог</string>
+    <string name="tab_updates">Обновления</string>
+    <string name="tab_chats">Чаты</string>
+    <string name="tab_profile">Профиль</string>
+
+    <!-- Общие действия -->
+    <string name="button_install">Установить</string>
+    <string name="button_update">Обновить</string>
+    <string name="button_unavailable">Недоступно</string>
+    <string name="button_installed">Установлено</string>
+    <string name="button_update_all">Обновить всё · %1$d</string>
+    <string name="button_login">Войти</string>
+    <string name="button_register">Регистрация</string>
+    <string name="button_close">Закрыть</string>
+    <string name="button_send">Отправить</string>
+    <string name="button_continue_guest">Продолжить гостем</string>
+    <string name="demo_toast">Демо-режим: действие появится позже</string>
+    <string name="login_demo_toast">Демо-режим: вход появится после подключения сервера</string>
+    <string name="register_demo_toast">Демо-режим: регистрация появится после подключения сервера</string>
+    <string name="guest_send_toast">Демо-режим: отправка сообщений появится после входа</string>
+
+    <!-- Каталог -->
+    <string name="catalog_title">Приложения</string>
+    <string name="catalog_demo_note">Набросок интерфейса · данные и совместимость демонстрационные</string>
+    <string name="catalog_count">Приложений: %1$d</string>
+    <string name="catalog_empty">Ничего не найдено. Попробуйте изменить запрос или категорию.</string>
+    <string name="badge_ok">Подходит</string>
+    <string name="badge_warn">Предупреждения</string>
+    <string name="badge_bad">Не подходит</string>
+    <string name="app_version_line">v%1$s · %2$s · Android %3$s+</string>
+    <string name="app_no_compatible_version">Нет подходящей версии</string>
+    <string name="size_mb">%1$s МБ</string>
+    <string name="size_kb">%1$s КБ</string>
+    <string name="catalog_older_only">Более новые версии несовместимы с этим устройством</string>
+
+    <string name="category_all">Все</string>
+    <string name="category_tools">Утилиты</string>
+    <string name="category_games">Игры</string>
+    <string name="category_internet">Связь</string>
+    <string name="category_media">Мультимедиа</string>
+    <string name="category_system">Система</string>
+    <string name="category_other">Разное</string>
+
+    <!-- Причины совместимости -->
+    <string name="reason_min_sdk">Требуется более новый Android</string>
+    <string name="reason_max_sdk">Не поддерживает вашу версию Android</string>
+    <string name="reason_abi">Нет сборки под процессор устройства</string>
+    <string name="reason_ram">Может не хватить оперативной памяти</string>
+    <string name="reason_gles">Нужна более новая версия OpenGL ES</string>
+    <string name="reason_storage">Недостаточно свободного места</string>
+    <string name="reason_density">Не оптимизировано под экран устройства</string>
+    <string name="reason_crowd">Пользователи сообщают о проблемах на этой модели</string>
+
+    <!-- Обновления -->
+    <string name="updates_title">Обновления</string>
+    <string name="updates_demo_note">Набросок · план обновлений рассчитан ядром по вашему устройству</string>
+    <string name="updates_empty">Всё актуально — обновлений нет</string>
+    <string name="updates_version_line">Установлено %1$d → доступно %2$d (v%3$s)</string>
+    <string name="update_meta_line">%1$s · Android %2$s+</string>
+    <string name="updates_skipped_title">Пропущено — новые версии не подходят устройству</string>
+    <string name="updates_skipped_item">%1$s — %2$s</string>
+
+    <!-- Чаты -->
+    <string name="chats_title">Чаты</string>
+    <string name="chats_demo_note">Набросок · сервер и Telegram-бот подключаются позже</string>
+    <string name="chats_guest_banner">Вы — гость. Войдите, чтобы отправлять сообщения.</string>
+    <string name="chats_section_support">Поддержка</string>
+    <string name="chats_section_dialogs">Личные и группы</string>
+    <string name="chat_support_title">Поддержка</string>
+    <string name="chat_support_subtitle">Ответы приходят сюда; админы видят обращения в Telegram</string>
+    <string name="chat_support_time">сейчас</string>
+    <string name="chat_group_title">Skw Community</string>
+    <string name="chat_group_subtitle">Новый участник: привет всем!</string>
+    <string name="chat_group_time">12:40</string>
+    <string name="chat_roman_title">roman</string>
+    <string name="chat_roman_subtitle">Проверил на Desire — работает</string>
+    <string name="chat_roman_time">вчера</string>
+    <string name="chat_dialog_support_subtitle">Администрация · ответ приходит в Telegram</string>
+    <string name="chat_dialog_group_subtitle">Групповой чат · 12 участников</string>
+    <string name="chat_dialog_roman_subtitle">Личный диалог</string>
+    <string name="chat_input_hint">Сообщение…</string>
+    <string name="chat_system_support_greeting">Здравствуйте! Опишите проблему — администрация ответит сюда.</string>
+    <string name="chat_user_support_message">Здравствуйте! На HTC Desire не ставится последняя версия приложения.</string>
+    <string name="chat_admin_support_reply">Здравствуйте! Для Android 2.3 нужна версия из архива — выберите её в карточке приложения.</string>
+    <string name="chat_group_hello">Всем привет! Кто пробовал RetroPod на Android 2.2?</string>
+    <string name="chat_group_reply">Работает, но интерфейс мелковат на 240 dpi.</string>
+    <string name="chat_group_join">Новый участник: привет всем!</string>
+    <string name="chat_roman_message_1">Проверил на Desire — работает.</string>
+    <string name="chat_roman_message_2">Спасибо! Добавил в отзыв снимок устройства.</string>
+    <string name="chat_author_support">Поддержка (admin)</string>
+    <string name="chat_author_system">Система</string>
+    <string name="unread_one">1</string>
+    <string name="unread_two">2</string>
+    <string name="badge_many">9+</string>
+
+    <!-- Профиль -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_guest">Гость</string>
+    <string name="profile_guest_subtitle">Войдите, чтобы писать отзывы, общаться и получать роли</string>
+    <string name="roles_card_title">Роли</string>
+    <string name="roles_card_text">Новичок → Участник → Постоянник · Спонсор · Админ · Создатель</string>
+    <string name="role_newbie">Новичок</string>
+    <string name="role_member">Участник</string>
+    <string name="role_permanent">Постоянник</string>
+    <string name="role_sponsor">Спонсор</string>
+    <string name="role_admin">Админ</string>
+    <string name="role_creator">Создатель</string>
+    <string name="roles_note">Пороги и бонусы ролей будут определены вместе с сервером</string>
+    <string name="device_card_title">Это устройство</string>
+    <string name="device_manufacturer">Производитель</string>
+    <string name="device_model">Модель</string>
+    <string name="device_android">Android</string>
+    <string name="device_api">API</string>
+    <string name="device_abi">Архитектура</string>
+    <string name="device_screen">Экран</string>
+    <string name="device_ram">ОЗУ</string>
+    <string name="device_storage">Свободно</string>
+    <string name="unknown">—</string>
+    <string name="mb_value">%1$d МБ</string>
+    <string name="dpi_value">%1$d dpi</string>
+    <string name="appearance_title">Оформление</string>
+    <string name="appearance_name">Тёмная · ярко-фиолетовый градиент</string>
+    <string name="appearance_note">Тема по умолчанию. Смена темы пользователем появится позже.</string>
+
+    <!-- Приветствие первого запуска -->
+    <string name="welcome_title">Добро пожаловать в SkwMarket!</string>
+    <string name="welcome_subtitle">SkwMarket Legacy · первый запуск</string>
+    <string name="welcome_note">Данные устройства нужны для подбора совместимых версий и прикладываются к отзывам.</string>
+
+    <!-- Карточка приложения -->
+    <string name="details_meta">%1$s · %2$s</string>
+    <string name="details_compat_ok">Подходит этому устройству</string>
+    <string name="details_compat_warn">Подходит с предупреждениями</string>
+    <string name="details_compat_bad">Не подходит этому устройству</string>
+    <string name="details_version">Версия %1$s (v%2$d) · %3$s · Android %4$s+</string>
+    <string name="details_no_version">Нет версии, совместимой с этим устройством</string>
+    <string name="details_versions_count">В каталоге версий: %1$d</string>
+    <string name="details_reviews_title">Отзывы</string>
+    <string name="details_reviews_count">Отзывов: %1$d</string>
+    <string name="details_guest_note">Войдите, чтобы оставить отзыв или оценить совместимость</string>
+    <string name="review_works_started">Запустилось</string>
+    <string name="review_works_partial">Работает с проблемами</string>
+    <string name="review_works_crashes">Падает</string>
+    <string name="review_works_not_installed">Не установилось</string>
+    <string name="review_rating">%1$d/5</string>
+    <string name="review_author_meta">%1$s · %2$s</string>
+    <string name="review_device">%1$s · Android %2$s · %3$s</string>
+
+    <!-- Демонстрационные данные (набросок) -->
+    <string name="demo_app_skw_name">SkwMarket Legacy</string>
+    <string name="demo_app_skw_summary">Магазин приложений для старых Android. Тот самый клиент, который вы сейчас держите в руках.</string>
+    <string name="demo_app_retropod_name">RetroPod</string>
+    <string name="demo_app_retropod_summary">Лёгкий музыкальный плеер для локальной фонотеки: без рекламы и лишних разрешений.</string>
+    <string name="demo_app_terminal_name">Terminal Emulator</string>
+    <string name="demo_app_terminal_summary">Командная строка и базовая оболочка прямо на телефоне.</string>
+    <string name="demo_app_radio_name">Old School Radio</string>
+    <string name="demo_app_radio_summary">Онлайн-радио и запись эфира для Android до 4.4.</string>
+    <string name="demo_app_pixel_name">Pixel Quest</string>
+    <string name="demo_app_pixel_summary">Пиксельная RPG с пошаговыми боями. Оптимизирована под экраны 160–240 dpi.</string>
+    <string name="demo_app_racer_name">ARM Racer</string>
+    <string name="demo_app_racer_summary">Гоночный движок на нативном коде — только для процессоров armeabi / armeabi-v7a.</string>
+    <string name="demo_app_firechat_name">FireChat</string>
+    <string name="demo_app_firechat_summary">Простой XMPP-мессенджер с открытым кодом.</string>
+    <string name="demo_app_notes_name">Simple Notes</string>
+    <string name="demo_app_notes_summary">Заметки с поиском и резервным копированием. Требует 1 ГБ оперативной памяти.</string>
+    <string name="review_demo_1_author">roman</string>
+    <string name="review_demo_1_text">Пользуюсь на старом устройстве — всё работает, спасибо за архив версий.</string>
+    <string name="review_demo_2_author">vitaly</string>
+    <string name="review_demo_2_text">Работает, но интерфейс мелковат на 240 dpi.</string>
+</resources>

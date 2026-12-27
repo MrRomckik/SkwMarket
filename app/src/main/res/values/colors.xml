@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Базовая палитра Legacy по умолчанию: тёмная с ярко-фиолетовым акцентом.
+         Все цвета вынесены сюда, чтобы позже добавить выбор темы пользователем. -->
+    <color name="bg">#0F0B14</color>
+    <color name="surface">#1A1422</color>
+    <color name="card">#231A2E</color>
+    <color name="card_stroke">#362646</color>
+    <color name="divider">#2E233B</color>
+    <color name="input_bg">#1E1528</color>
+
+    <color name="accent">#B026FF</color>
+    <color name="accent_light">#D46BFF</color>
+    <color name="accent_dark">#7A1FD1</color>
+
+    <color name="gradient_start">#5B16B5</color>
+    <color name="gradient_center">#9D2BF2</color>
+    <color name="gradient_end">#D23CFF</color>
+
+    <color name="text_primary">#F3ECFA</color>
+    <color name="text_secondary">#A99BB8</color>
+    <color name="text_on_accent">#FFFFFF</color>
+    <color name="text_on_accent_muted">#E6D2FA</color>
+
+    <!-- Статусы совместимости в духе Holo -->
+    <color name="success">#99CC00</color>
+    <color name="success_bg">#223314</color>
+    <color name="warning">#FFBB33</color>
+    <color name="warning_bg">#3A2C10</color>
+    <color name="error">#FF4444</color>
+    <color name="error_bg">#3A1717</color>
+
+    <color name="tab_pressed">#241A31</color>
+
+    <!-- Оставлены из шаблона проекта -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
