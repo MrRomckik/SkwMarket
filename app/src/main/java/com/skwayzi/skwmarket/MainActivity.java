@@ -2,19 +2,25 @@ package com.skwayzi.skwmarket;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.skwayzi.skwmarket.core.catalog.AppEntry;
@@ -25,13 +31,7 @@ import com.skwayzi.skwmarket.core.compat.CompatibilityResult;
 import com.skwayzi.skwmarket.core.compat.Reason;
 import com.skwayzi.skwmarket.core.compat.ReasonCode;
 import com.skwayzi.skwmarket.core.compat.Verdict;
-import com.skwayzi.skwmarket.core.device.DeviceInfo;
 import com.skwayzi.skwmarket.core.device.DeviceProfile;
-import com.skwayzi.skwmarket.core.protocol.DeviceSnapshot;
-import com.skwayzi.skwmarket.core.protocol.Review;
-import com.skwayzi.skwmarket.core.protocol.StaffRole;
-import com.skwayzi.skwmarket.core.protocol.UserPublic;
-import com.skwayzi.skwmarket.core.protocol.WorksResult;
 import com.skwayzi.skwmarket.core.resolve.Selection;
 import com.skwayzi.skwmarket.core.resolve.UpdateItem;
 import com.skwayzi.skwmarket.core.resolve.UpdatePlan;
@@ -39,37 +39,42 @@ import com.skwayzi.skwmarket.core.resolve.VersionResolver;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * Single-screen UI sketch of the SkwMarket Legacy client.
+ * Single-screen shell of the SkwMarket Legacy client.
  *
- * <p>Catalog entries, chats and reviews are demo data, while compatibility verdicts,
+ * <p>The catalog is loaded from public APK repositories; compatibility verdicts,
  * version selection and the update plan are computed by the shared core for the real
- * device profile. The first-run welcome panel is preserved from the original skeleton.</p>
+ * device profile. Reviews are marked as in development.</p>
  */
 public class MainActivity extends Activity {
 
     private static final String PREFS_NAME = "skwmarket_prefs";
-    private static final String KEY_WELCOME_SHOWN = "welcome_shown";
+    private static final String KEY_THEME_PRESET = "theme_preset";
+    private static final String THEME_16 = "android16";
+    private static final String THEME_22 = "android22";
+    private static final String THEME_44 = "android44";
+    private static final String THEME_6 = "android6";
 
     private static final String CATEGORY_ALL = "all";
 
     private static final int TAB_CATALOG = 0;
     private static final int TAB_UPDATES = 1;
-    private static final int TAB_CHATS = 2;
-    private static final int TAB_PROFILE = 3;
-    private static final int TAB_COUNT = 4;
+    private static final int TAB_DEVICE = 2;
+    private static final int TAB_COUNT = 3;
 
     private static final int[] TAB_ICONS = {
             R.drawable.ic_tab_catalog, R.drawable.ic_tab_updates,
-            R.drawable.ic_tab_chats, R.drawable.ic_tab_profile
+            R.drawable.ic_tab_device
     };
     private static final int[] TAB_ICONS_SELECTED = {
             R.drawable.ic_tab_catalog_on, R.drawable.ic_tab_updates_on,
-            R.drawable.ic_tab_chats_on, R.drawable.ic_tab_profile_on
+            R.drawable.ic_tab_device_on
     };
     private static final int[] CATEGORY_CHIP_IDS = {
             R.id.chipAll, R.id.chipTools, R.id.chipGames,
@@ -79,19 +84,21 @@ public class MainActivity extends Activity {
             CATEGORY_ALL, "tools", "games", "internet", "media", "system"
     };
 
+    private static final String GITHUB_PROFILE_URL = "https://github.com/MrRomckik";
+
     private DeviceProfile profile;
-    private DeviceInfo deviceInfo;
     private CatalogIndex catalog;
     private CompatibilityEngine engine;
     private VersionResolver resolver;
     private Map<String, Integer> installed;
 
-    private DemoData.DemoChat supportChat;
-    private List<DemoData.DemoChat> otherChats;
-
     private int currentTab = TAB_CATALOG;
     private String selectedCategory = CATEGORY_ALL;
     private String searchQuery = "";
+
+    private View navigationDrawer;
+    private View drawerScrim;
+    private BroadcastReceiver downloadReceiver;
 
     private final View[] tabViews = new View[TAB_COUNT];
     private final ImageView[] tabIcons = new ImageView[TAB_COUNT];
@@ -102,43 +109,132 @@ public class MainActivity extends Activity {
     private TextView[] categoryChips;
     private LinearLayout catalogList;
     private TextView catalogCount;
+    private TextView catalogStatus;
+    private boolean remoteCatalogLoaded;
+    private boolean catalogLoading = true;
     private View catalogEmpty;
-    private TextView chatsBadge;
+    private View catalogProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        String themePreset = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .getString(KEY_THEME_PRESET, defaultThemePreset());
+        if (THEME_16.equals(themePreset)) {
+            setTheme(R.style.AppTheme16);
+        } else if (THEME_22.equals(themePreset)) {
+            setTheme(R.style.AppTheme22);
+        } else if (THEME_6.equals(themePreset)) {
+            setTheme(R.style.AppTheme6);
+        } else {
+            setTheme(R.style.AppTheme44);
+        }
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        Ui.applySystemFont(findViewById(android.R.id.content));
+
+        registerDownloadReceiver();
 
         profile = DeviceProfileCollector.collect(this);
-        deviceInfo = profile.toDeviceInfo();
-        catalog = DemoData.buildCatalog(this);
+        catalog = emptyCatalog();
         engine = new CompatibilityEngine();
         resolver = new VersionResolver(engine);
-        installed = DemoData.installedVersions();
-        supportChat = DemoData.supportChat(this);
-        otherChats = DemoData.otherChats(this);
+        installed = Collections.emptyMap();
 
         setupHeader();
         setupTabs();
+        applyThemePresetUi();
+        setupDrawer();
         setupCatalogView();
         setupUpdatesView();
-        setupChatsView();
-        setupProfileView();
+        setupDeviceView();
         selectTab(TAB_CATALOG);
+        loadRemoteCatalog();
+    }
 
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        if (!prefs.getBoolean(KEY_WELCOME_SHOWN, false)) {
-            showWelcomeDialog(prefs);
-        }
+    private static CatalogIndex emptyCatalog() {
+        return CatalogIndex.builder()
+                .repoId("skwmarket")
+                .repoName("SkwMarket")
+                .generatedAt(0L)
+                .build();
+    }
+
+    private void loadRemoteCatalog() {
+        SourceCatalog.loadRemote(profile.getAbis(), new SourceCatalog.Callback() {
+            public void onStatus(final String repoName) {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (catalogStatus != null) {
+                            catalogStatus.setText(getString(
+                                    R.string.catalog_loading_source, repoName));
+                        }
+                    }
+                });
+            }
+
+            public void onLoaded(final java.util.List<AppEntry> apps,
+                                 final java.util.Map<String, String> repos,
+                                 final String repoName) {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (apps == null || apps.isEmpty()) {
+                            return;
+                        }
+                        catalogLoading = false;
+                        remoteCatalogLoaded = true;
+                        catalog = SourceCatalog.mergeCatalog(catalog, apps, repos);
+                        renderCatalog();
+                        setupUpdatesView();
+                        if (catalogStatus != null) {
+                            catalogStatus.setText(getString(
+                                    R.string.catalog_source_connected, repoName,
+                                    Integer.valueOf(apps.size())));
+                        }
+                    }
+                });
+            }
+
+            public void onFinished() {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        catalogLoading = false;
+                        if (remoteCatalogLoaded) {
+                            Ui.toast(MainActivity.this, R.string.catalog_remote_loaded);
+                        } else {
+                            renderCatalog();
+                            if (catalogStatus != null) {
+                                catalogStatus.setText(R.string.catalog_sources_failed);
+                            }
+                        }
+                    }
+                });
+            }
+        });
     }
 
     // ---- Header -----------------------------------------------------------------
 
     private void setupHeader() {
-        TextView summary = (TextView) findViewById(R.id.deviceSummary);
-        summary.setText(getString(R.string.device_summary, deviceName(),
-                profile.getAndroidRelease(), Integer.valueOf(profile.getSdkInt())));
+        TextView greeting = (TextView) findViewById(R.id.greetingText);
+        Calendar calendar = Calendar.getInstance();
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        int greetingRes;
+        if (hour < 5) {
+            greetingRes = R.string.greeting_night;
+        } else if (hour < 12) {
+            greetingRes = R.string.greeting_morning;
+        } else if (hour < 18) {
+            greetingRes = R.string.greeting_day;
+        } else {
+            greetingRes = R.string.greeting_evening;
+        }
+        greeting.setText(greetingRes);
+
+        findViewById(R.id.menuButton).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                openDrawer();
+            }
+        });
 
         EditText searchInput = (EditText) findViewById(R.id.searchInput);
         searchInput.addTextChangedListener(new TextWatcher() {
@@ -158,19 +254,109 @@ public class MainActivity extends Activity {
         });
     }
 
-    private String deviceName() {
-        String manufacturer = profile.getManufacturer().trim();
-        String model = profile.getModel().trim();
-        if (manufacturer.length() > 0 && model.length() > 0) {
-            return manufacturer + " " + model;
+    private void setupDrawer() {
+        navigationDrawer = findViewById(R.id.navigationDrawer);
+        drawerScrim = findViewById(R.id.drawerScrim);
+
+        drawerScrim.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                closeDrawer();
+            }
+        });
+
+        setDrawerCategory(R.id.drawerCatalog, CATEGORY_ALL);
+        setDrawerCategory(R.id.drawerTools, "tools");
+        setDrawerCategory(R.id.drawerGames, "games");
+        setDrawerCategory(R.id.drawerInternet, "internet");
+        setDrawerCategory(R.id.drawerMedia, "media");
+        setDrawerCategory(R.id.drawerSystem, "system");
+
+        findViewById(R.id.drawerDevice).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                closeDrawer();
+                selectTab(TAB_DEVICE);
+            }
+        });
+    }
+
+    private void setDrawerCategory(int viewId, final String category) {
+        findViewById(viewId).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                selectedCategory = category;
+                closeDrawer();
+                selectTab(TAB_CATALOG);
+                renderCatalog();
+            }
+        });
+    }
+
+    private void openDrawer() {
+        if (navigationDrawer != null) {
+            navigationDrawer.setVisibility(View.VISIBLE);
+            drawerScrim.setVisibility(View.VISIBLE);
         }
-        if (model.length() > 0) {
-            return model;
+    }
+
+    private void closeDrawer() {
+        if (navigationDrawer != null) {
+            navigationDrawer.setVisibility(View.GONE);
+            drawerScrim.setVisibility(View.GONE);
         }
-        if (manufacturer.length() > 0) {
-            return manufacturer;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (navigationDrawer != null && navigationDrawer.getVisibility() == View.VISIBLE) {
+            closeDrawer();
+        } else {
+            super.onBackPressed();
         }
-        return getString(R.string.unknown);
+    }
+
+    private String defaultThemePreset() {
+        int sdk = Build.VERSION.SDK_INT;
+        if (sdk <= 10) {
+            return THEME_16;
+        }
+        if (sdk <= 13) {
+            return THEME_22;
+        }
+        if (sdk <= 22) {
+            return THEME_44;
+        }
+        return THEME_6;
+    }
+
+    private void applyThemePresetUi() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        String preset = prefs.getString(KEY_THEME_PRESET, defaultThemePreset());
+
+        View topBar = findViewById(R.id.topBar);
+        View tabBar = findViewById(R.id.tabBar);
+        View appContent = findViewById(R.id.appContent);
+        TextView greeting = (TextView) findViewById(R.id.greetingText);
+        if (greeting != null) {
+            greeting.setTextColor(getResources().getColor(
+                    THEME_6.equals(preset) ? R.color.text_primary : R.color.white));
+        }
+
+        if (THEME_16.equals(preset)) {
+            if (topBar != null) topBar.setBackgroundResource(R.drawable.bg_header_theme16);
+            if (tabBar != null) tabBar.setBackgroundColor(getResources().getColor(R.color.surface));
+            if (appContent != null) appContent.setBackgroundResource(R.drawable.bg_theme_16);
+        } else if (THEME_22.equals(preset)) {
+            if (topBar != null) topBar.setBackgroundResource(R.drawable.bg_header_theme22);
+            if (tabBar != null) tabBar.setBackgroundColor(getResources().getColor(R.color.surface));
+            if (appContent != null) appContent.setBackgroundResource(R.drawable.bg_theme_22);
+        } else if (THEME_6.equals(preset)) {
+            if (topBar != null) topBar.setBackgroundResource(R.drawable.bg_header_theme6);
+            if (tabBar != null) tabBar.setBackgroundColor(getResources().getColor(R.color.surface));
+            if (appContent != null) appContent.setBackgroundResource(R.drawable.bg_theme_6);
+        } else {
+            if (topBar != null) topBar.setBackgroundResource(R.drawable.bg_header_theme44);
+            if (tabBar != null) tabBar.setBackgroundColor(getResources().getColor(R.color.surface));
+            if (appContent != null) appContent.setBackgroundResource(R.drawable.bg_theme_44);
+        }
     }
 
     // ---- Tabs -------------------------------------------------------------------
@@ -178,28 +364,23 @@ public class MainActivity extends Activity {
     private void setupTabs() {
         tabViews[0] = findViewById(R.id.tabCatalog);
         tabViews[1] = findViewById(R.id.tabUpdates);
-        tabViews[2] = findViewById(R.id.tabChats);
-        tabViews[3] = findViewById(R.id.tabProfile);
+        tabViews[2] = findViewById(R.id.tabDevice);
 
         tabIcons[0] = (ImageView) findViewById(R.id.iconCatalog);
         tabIcons[1] = (ImageView) findViewById(R.id.iconUpdates);
-        tabIcons[2] = (ImageView) findViewById(R.id.iconChats);
-        tabIcons[3] = (ImageView) findViewById(R.id.iconProfile);
+        tabIcons[2] = (ImageView) findViewById(R.id.iconDevice);
 
         tabLabels[0] = (TextView) findViewById(R.id.labelCatalog);
         tabLabels[1] = (TextView) findViewById(R.id.labelUpdates);
-        tabLabels[2] = (TextView) findViewById(R.id.labelChats);
-        tabLabels[3] = (TextView) findViewById(R.id.labelProfile);
+        tabLabels[2] = (TextView) findViewById(R.id.labelDevice);
 
         tabIndicators[0] = findViewById(R.id.indicatorCatalog);
         tabIndicators[1] = findViewById(R.id.indicatorUpdates);
-        tabIndicators[2] = findViewById(R.id.indicatorChats);
-        tabIndicators[3] = findViewById(R.id.indicatorProfile);
+        tabIndicators[2] = findViewById(R.id.indicatorDevice);
 
         tabContents[0] = findViewById(R.id.viewCatalog);
         tabContents[1] = findViewById(R.id.viewUpdates);
-        tabContents[2] = findViewById(R.id.viewChats);
-        tabContents[3] = findViewById(R.id.viewProfile);
+        tabContents[2] = findViewById(R.id.viewDevice);
 
         for (int i = 0; i < TAB_COUNT; i++) {
             tabViews[i].setOnClickListener(new TabClickListener(i));
@@ -220,7 +401,11 @@ public class MainActivity extends Activity {
 
     private void selectTab(int index) {
         currentTab = index;
-        int activeColor = getResources().getColor(R.color.accent_light);
+        EditText searchInput = (EditText) findViewById(R.id.searchInput);
+        if (searchInput != null) {
+            searchInput.clearFocus();
+        }
+        int activeColor = getResources().getColor(R.color.play_green);
         int normalColor = getResources().getColor(R.color.text_secondary);
         for (int i = 0; i < TAB_COUNT; i++) {
             boolean active = i == index;
@@ -237,7 +422,9 @@ public class MainActivity extends Activity {
     private void setupCatalogView() {
         catalogList = (LinearLayout) findViewById(R.id.catalogList);
         catalogCount = (TextView) findViewById(R.id.catalogCount);
+        catalogStatus = (TextView) findViewById(R.id.catalogStatus);
         catalogEmpty = findViewById(R.id.catalogEmpty);
+        catalogProgress = findViewById(R.id.catalogProgress);
 
         categoryChips = new TextView[CATEGORY_CHIP_IDS.length];
         for (int i = 0; i < CATEGORY_CHIP_IDS.length; i++) {
@@ -274,19 +461,28 @@ public class MainActivity extends Activity {
         }
         catalogList.removeAllViews();
         int count = 0;
+        int rendered = 0;
         for (AppEntry app : catalog.getApps()) {
             if (!matchesCategory(app, selectedCategory) || !matchesQuery(app, searchQuery)) {
                 continue;
             }
-            catalogList.addView(buildAppCard(app));
             count++;
+            if (rendered < 80) {
+                catalogList.addView(buildAppCard(app));
+                rendered++;
+            }
         }
         catalogCount.setText(getString(R.string.catalog_count, Integer.valueOf(count)));
-        catalogEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
+        boolean loading = catalogLoading && catalog.getApps().isEmpty();
+        if (catalogProgress != null) {
+            catalogProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
+        }
+        catalogEmpty.setVisibility(!loading && count == 0 ? View.VISIBLE : View.GONE);
     }
 
     private View buildAppCard(final AppEntry app) {
         View card = getLayoutInflater().inflate(R.layout.item_app_card, catalogList, false);
+        Ui.applySystemFont(card);
         Selection selection = resolver.resolve(profile, app);
         AppVersion version = selection.getVersion();
         CompatibilityResult result = selection.getResult();
@@ -295,8 +491,14 @@ public class MainActivity extends Activity {
         Ui.styleAppIcon(this, icon, app.getName(), app.getPackageName());
 
         ((TextView) card.findViewById(R.id.appName)).setText(app.getName());
-        ((TextView) card.findViewById(R.id.appMeta)).setText(getString(
-                R.string.details_meta, app.getPackageName(), categoryLabel(app.getCategory())));
+        String sourceName = ExternalSource.sourceNameFor(app, version);
+        if (sourceName != null) {
+            ((TextView) card.findViewById(R.id.appMeta)).setText(getString(
+                    R.string.source_label, sourceName));
+        } else {
+            ((TextView) card.findViewById(R.id.appMeta)).setText(getString(
+                    R.string.details_meta, app.getPackageName(), categoryLabel(app.getCategory())));
+        }
         Ui.applyVerdictBadge(this, (TextView) card.findViewById(R.id.appBadge), result.getVerdict());
         ((TextView) card.findViewById(R.id.appSummary)).setText(app.getSummary());
 
@@ -317,7 +519,9 @@ public class MainActivity extends Activity {
         actionButton.setEnabled(action.enabled);
         actionButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Ui.toast(MainActivity.this, R.string.demo_toast);
+                if (ExternalSource.isDownloadable(app, version)) {
+                    ExternalSource.download(MainActivity.this, app, version);
+                }
             }
         });
 
@@ -360,6 +564,7 @@ public class MainActivity extends Activity {
 
     private void addReasonRow(LinearLayout container, String text, int dotRes) {
         View row = getLayoutInflater().inflate(R.layout.item_reason_row, container, false);
+        Ui.applySystemFont(row);
         ((TextView) row.findViewById(R.id.reasonText)).setText(text);
         row.findViewById(R.id.reasonDot).setBackgroundResource(dotRes);
         container.addView(row);
@@ -376,6 +581,12 @@ public class MainActivity extends Activity {
     }
 
     private AppAction actionFor(AppEntry app, AppVersion version) {
+        if (getPackageName().equals(app.getPackageName())) {
+            return new AppAction(R.string.button_installed, false);
+        }
+        if (ExternalSource.isDownloadable(app, version)) {
+            return new AppAction(R.string.source_download_button, true);
+        }
         if (version == null) {
             return new AppAction(R.string.button_unavailable, false);
         }
@@ -446,7 +657,9 @@ public class MainActivity extends Activity {
 
     private void setupUpdatesView() {
         LinearLayout updatesList = (LinearLayout) findViewById(R.id.updatesList);
+        updatesList.removeAllViews();
         LinearLayout skippedList = (LinearLayout) findViewById(R.id.updatesSkipped);
+        skippedList.removeAllViews();
         TextView skippedTitle = (TextView) findViewById(R.id.updatesSkippedTitle);
         TextView empty = (TextView) findViewById(R.id.updatesEmpty);
         TextView updateAll = (TextView) findViewById(R.id.updateAllButton);
@@ -462,11 +675,6 @@ public class MainActivity extends Activity {
             empty.setVisibility(View.GONE);
             updateAll.setVisibility(View.VISIBLE);
             updateAll.setText(getString(R.string.button_update_all, Integer.valueOf(plan.size())));
-            updateAll.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    Ui.toast(MainActivity.this, R.string.demo_toast);
-                }
-            });
             updatesBadge.setText(String.valueOf(plan.size()));
             updatesBadge.setVisibility(View.VISIBLE);
         }
@@ -512,6 +720,7 @@ public class MainActivity extends Activity {
 
     private View buildUpdateCard(final AppEntry app, UpdateItem item) {
         View card = getLayoutInflater().inflate(R.layout.item_update_card, (LinearLayout) findViewById(R.id.updatesList), false);
+        Ui.applySystemFont(card);
         AppVersion target = item.getTarget();
 
         TextView icon = (TextView) card.findViewById(R.id.updateIcon);
@@ -529,9 +738,15 @@ public class MainActivity extends Activity {
 
         card.findViewById(R.id.updateButton).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Ui.toast(MainActivity.this, R.string.demo_toast);
+                if (ExternalSource.isDownloadable(app, target)) {
+                    ExternalSource.download(MainActivity.this, app, target);
+                }
             }
         });
+        if (ExternalSource.isDownloadable(app, target)) {
+            ((TextView) card.findViewById(R.id.updateButton))
+                    .setText(R.string.source_download_button);
+        }
         card.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 showAppDetails(app);
@@ -544,6 +759,7 @@ public class MainActivity extends Activity {
                                  CompatibilityResult newestResult) {
         View row = getLayoutInflater().inflate(R.layout.item_skipped_row,
                 (LinearLayout) findViewById(R.id.updatesSkipped), false);
+        Ui.applySystemFont(row);
         ((TextView) row.findViewById(R.id.skippedName)).setText(
                 app.getName() + " v" + newest.getVersionName());
 
@@ -572,6 +788,7 @@ public class MainActivity extends Activity {
         final Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_app_details);
+        Ui.applySystemFont(dialog.getWindow().getDecorView());
 
         Selection selection = resolver.resolve(profile, app);
         final AppVersion version = selection.getVersion();
@@ -580,8 +797,14 @@ public class MainActivity extends Activity {
         TextView icon = (TextView) dialog.findViewById(R.id.detailIcon);
         Ui.styleAppIcon(this, icon, app.getName(), app.getPackageName());
         ((TextView) dialog.findViewById(R.id.detailName)).setText(app.getName());
-        ((TextView) dialog.findViewById(R.id.detailMeta)).setText(getString(
-                R.string.details_meta, app.getPackageName(), categoryLabel(app.getCategory())));
+        String detailSourceName = ExternalSource.sourceNameFor(app, version);
+        if (detailSourceName != null) {
+            ((TextView) dialog.findViewById(R.id.detailMeta)).setText(getString(
+                    R.string.source_label, detailSourceName));
+        } else {
+            ((TextView) dialog.findViewById(R.id.detailMeta)).setText(getString(
+                    R.string.details_meta, app.getPackageName(), categoryLabel(app.getCategory())));
+        }
         ((TextView) dialog.findViewById(R.id.detailSummary)).setText(app.getSummary());
 
         Ui.applyVerdictBadge(this, (TextView) dialog.findViewById(R.id.detailBadge),
@@ -603,24 +826,15 @@ public class MainActivity extends Activity {
         LinearLayout reasons = (LinearLayout) dialog.findViewById(R.id.detailReasons);
         populateReasons(reasons, result, hasNewerIncompatible(app, version));
 
-        List<Review> reviews = DemoData.reviewsFor(this, app.getPackageName(),
-                version != null ? version.getVersionCode() : 0);
-        ((TextView) dialog.findViewById(R.id.detailReviewsCount)).setText(getString(
-                R.string.details_reviews_count, Integer.valueOf(reviews.size())));
-        dialog.findViewById(R.id.detailGuestNote).setVisibility(View.VISIBLE);
-
-        LinearLayout reviewsList = (LinearLayout) dialog.findViewById(R.id.detailReviewsList);
-        for (Review review : reviews) {
-            reviewsList.addView(buildReview(review, reviewsList));
-        }
-
         final AppAction action = actionFor(app, version);
         TextView actionButton = (TextView) dialog.findViewById(R.id.detailActionButton);
         actionButton.setText(action.labelRes);
         actionButton.setEnabled(action.enabled);
         actionButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Ui.toast(MainActivity.this, R.string.demo_toast);
+                if (ExternalSource.isDownloadable(app, version)) {
+                    ExternalSource.download(MainActivity.this, app, version);
+                }
             }
         });
         dialog.findViewById(R.id.detailCloseButton).setOnClickListener(new View.OnClickListener() {
@@ -642,279 +856,9 @@ public class MainActivity extends Activity {
         showSizedDialog(dialog, width, height);
     }
 
-    private View buildReview(Review review, LinearLayout parent) {
-        View row = getLayoutInflater().inflate(R.layout.item_review, parent, false);
-        UserPublic author = review.getAuthor();
-        if (author != null) {
-            ((TextView) row.findViewById(R.id.reviewAuthor)).setText(getString(
-                    R.string.review_author_meta, author.getNick(), roleLabel(author)));
-        } else {
-            ((TextView) row.findViewById(R.id.reviewAuthor)).setText(getString(R.string.profile_guest));
-        }
+    // ---- Device -----------------------------------------------------------------
 
-        TextView works = (TextView) row.findViewById(R.id.reviewWorks);
-        WorksResult worksResult = review.getWorks();
-        if (worksResult != null) {
-            works.setText(worksLabel(worksResult));
-            works.setTextColor(getResources().getColor(worksColor(worksResult)));
-            works.setVisibility(View.VISIBLE);
-        } else {
-            works.setVisibility(View.GONE);
-        }
-
-        TextView rating = (TextView) row.findViewById(R.id.reviewRating);
-        if (review.getRating() > 0) {
-            rating.setText(getString(R.string.review_rating, Integer.valueOf(review.getRating())));
-            rating.setVisibility(View.VISIBLE);
-        } else {
-            rating.setVisibility(View.GONE);
-        }
-
-        ((TextView) row.findViewById(R.id.reviewText)).setText(review.getText());
-
-        DeviceSnapshot device = review.getDevice();
-        ((TextView) row.findViewById(R.id.reviewDevice)).setText(getString(R.string.review_device,
-                device.getManufacturer() + " " + device.getModel(),
-                device.getAndroidRelease(), device.getAbi()));
-        return row;
-    }
-
-    private String roleLabel(UserPublic user) {
-        if (user.getStaffRole() == StaffRole.ADMIN) {
-            return getString(R.string.role_admin);
-        }
-        if (user.getStaffRole() == StaffRole.CREATOR) {
-            return getString(R.string.role_creator);
-        }
-        if (user.isSponsor()) {
-            return getString(R.string.role_sponsor);
-        }
-        switch (user.getRank()) {
-            case MEMBER:
-                return getString(R.string.role_member);
-            case PERMANENT:
-                return getString(R.string.role_permanent);
-            default:
-                return getString(R.string.role_newbie);
-        }
-    }
-
-    private int worksLabel(WorksResult works) {
-        switch (works) {
-            case STARTED:
-                return R.string.review_works_started;
-            case PARTIAL:
-                return R.string.review_works_partial;
-            case CRASHES:
-                return R.string.review_works_crashes;
-            default:
-                return R.string.review_works_not_installed;
-        }
-    }
-
-    private int worksColor(WorksResult works) {
-        switch (works) {
-            case STARTED:
-                return R.color.success;
-            case PARTIAL:
-                return R.color.warning;
-            case CRASHES:
-                return R.color.error;
-            default:
-                return R.color.text_secondary;
-        }
-    }
-
-    // ---- Chats ------------------------------------------------------------------
-
-    private void setupChatsView() {
-        chatsBadge = (TextView) findViewById(R.id.chatsBadge);
-        final TextView supportUnread = (TextView) findViewById(R.id.supportUnread);
-        supportUnread.setText(String.valueOf(supportChat.unread));
-        supportUnread.setVisibility(supportChat.unread > 0 ? View.VISIBLE : View.GONE);
-
-        View supportCard = findViewById(R.id.supportCard);
-        supportCard.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                supportChat.unread = 0;
-                supportUnread.setVisibility(View.GONE);
-                updateChatsTabBadge();
-                openChat(supportChat);
-            }
-        });
-
-        findViewById(R.id.chatsLoginButton).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                Ui.toast(MainActivity.this, R.string.login_demo_toast);
-            }
-        });
-
-        LinearLayout chatsList = (LinearLayout) findViewById(R.id.chatsList);
-        for (DemoData.DemoChat chat : otherChats) {
-            chatsList.addView(buildChatRow(chat, chatsList));
-        }
-        updateChatsTabBadge();
-    }
-
-    private View buildChatRow(final DemoData.DemoChat chat, LinearLayout parent) {
-        View row = getLayoutInflater().inflate(R.layout.item_chat, parent, false);
-        TextView avatar = (TextView) row.findViewById(R.id.chatAvatarLetter);
-        avatar.setBackgroundResource(chat.avatarRes);
-        avatar.setText(chat.letter);
-        ((TextView) row.findViewById(R.id.chatTitle)).setText(chat.title);
-        ((TextView) row.findViewById(R.id.chatTime)).setText(chat.time);
-        ((TextView) row.findViewById(R.id.chatSubtitle)).setText(chat.listPreview);
-
-        final TextView unread = (TextView) row.findViewById(R.id.chatUnread);
-        unread.setText(String.valueOf(chat.unread));
-        unread.setVisibility(chat.unread > 0 ? View.VISIBLE : View.GONE);
-
-        row.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                chat.unread = 0;
-                unread.setVisibility(View.GONE);
-                updateChatsTabBadge();
-                openChat(chat);
-            }
-        });
-        return row;
-    }
-
-    private void updateChatsTabBadge() {
-        if (chatsBadge == null) {
-            return;
-        }
-        int unread = supportChat.unread;
-        for (DemoData.DemoChat chat : otherChats) {
-            unread += chat.unread;
-        }
-        if (unread > 0) {
-            chatsBadge.setText(String.valueOf(unread));
-            chatsBadge.setVisibility(View.VISIBLE);
-        } else {
-            chatsBadge.setVisibility(View.GONE);
-        }
-    }
-
-    private void openChat(final DemoData.DemoChat chat) {
-        final Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.dialog_chat);
-
-        TextView avatar = (TextView) dialog.findViewById(R.id.chatDialogAvatar);
-        avatar.setBackgroundResource(chat.avatarRes);
-        avatar.setText(chat.letter);
-        ((TextView) dialog.findViewById(R.id.chatDialogTitle)).setText(chat.title);
-        ((TextView) dialog.findViewById(R.id.chatDialogSubtitle)).setText(chat.subtitle);
-
-        final ScrollView scroll = (ScrollView) dialog.findViewById(R.id.chatScroll);
-        final LinearLayout messages = (LinearLayout) dialog.findViewById(R.id.chatMessages);
-        for (DemoData.DemoMessage message : chat.messages) {
-            addMessage(messages, message);
-        }
-
-        final EditText input = (EditText) dialog.findViewById(R.id.chatInput);
-        dialog.findViewById(R.id.chatCloseButton).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                dialog.dismiss();
-            }
-        });
-        dialog.findViewById(R.id.chatSendButton).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                // The sketch is always in guest mode: guests can read but not send.
-                Ui.toast(MainActivity.this, R.string.guest_send_toast);
-            }
-        });
-
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        int screenH = getResources().getDisplayMetrics().heightPixels;
-        int width = screenW - Ui.dp(this, 16);
-        int height = (int) (screenH * 0.82f);
-        if (width < Ui.dp(this, 200)) {
-            width = screenW;
-        }
-        Window window = dialog.getWindow();
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        showSizedDialog(dialog, width, height);
-        scroll.post(new Runnable() {
-            public void run() {
-                scroll.fullScroll(View.FOCUS_DOWN);
-            }
-        });
-        input.clearFocus();
-    }
-
-    private void addMessage(LinearLayout container, DemoData.DemoMessage message) {
-        if (message.kind == DemoData.DemoMessage.KIND_SYSTEM) {
-            TextView system = new TextView(this);
-            system.setText(message.text);
-            system.setTextSize(11f);
-            system.setTextColor(getResources().getColor(R.color.text_secondary));
-            system.setGravity(Gravity.CENTER);
-            system.setPadding(Ui.dp(this, 8), Ui.dp(this, 4),
-                    Ui.dp(this, 8), Ui.dp(this, 10));
-            system.setLineSpacing(Ui.dp(this, 2), 1f);
-            container.addView(system, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            return;
-        }
-
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        if (message.kind == DemoData.DemoMessage.KIND_OUT) {
-            row.setGravity(Gravity.RIGHT);
-            TextView bubble = new TextView(this);
-            bubble.setText(message.text);
-            bubble.setTextSize(13f);
-            bubble.setTextColor(getResources().getColor(R.color.white));
-            bubble.setBackgroundResource(R.drawable.bg_bubble_out);
-            bubble.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-            bubble.setLineSpacing(Ui.dp(this, 2), 1f);
-            bubble.setMaxWidth(Ui.dp(this, 250));
-            row.addView(bubble, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        } else {
-            row.setGravity(Gravity.LEFT);
-            LinearLayout column = new LinearLayout(this);
-            column.setOrientation(LinearLayout.VERTICAL);
-
-            if (message.author != null && message.author.length() > 0) {
-                TextView author = new TextView(this);
-                author.setText(message.author);
-                author.setTextSize(11f);
-                author.setTextColor(getResources().getColor(R.color.accent_light));
-                author.setPadding(Ui.dp(this, 4), 0, 0, Ui.dp(this, 2));
-                column.addView(author, new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            }
-
-            TextView bubble = new TextView(this);
-            bubble.setText(message.text);
-            bubble.setTextSize(13f);
-            bubble.setTextColor(getResources().getColor(R.color.text_primary));
-            bubble.setBackgroundResource(R.drawable.bg_bubble_in);
-            bubble.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-            bubble.setLineSpacing(Ui.dp(this, 2), 1f);
-            bubble.setMaxWidth(Ui.dp(this, 250));
-            column.addView(bubble, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-            row.addView(column, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        }
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Ui.dp(this, 8);
-        container.addView(row, params);
-    }
-
-    // ---- Profile ----------------------------------------------------------------
-
-    private void setupProfileView() {
+    private void setupDeviceView() {
         LinearLayout rows = (LinearLayout) findViewById(R.id.deviceRows);
         addDeviceRow(rows, R.string.device_manufacturer, orUnknown(profile.getManufacturer()));
         addDeviceRow(rows, R.string.device_model, orUnknown(profile.getModel()));
@@ -931,24 +875,32 @@ public class MainActivity extends Activity {
                 ? getString(R.string.mb_value, Integer.valueOf(profile.getFreeStorageMb()))
                 : getString(R.string.unknown));
 
-        View.OnClickListener loginClick = new View.OnClickListener() {
-            public void onClick(View v) {
-                Ui.toast(MainActivity.this, R.string.login_demo_toast);
-            }
-        };
-        findViewById(R.id.loginButton).setOnClickListener(loginClick);
-        findViewById(R.id.registerButton).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                Ui.toast(MainActivity.this, R.string.register_demo_toast);
-            }
-        });
-        findViewById(R.id.roleChipNewbie).setSelected(true);
+        LinearLayout aboutRows = (LinearLayout) findViewById(R.id.aboutRows);
+        addDeviceRow(aboutRows, R.string.about_version, getString(R.string.about_version_value));
+        addDeviceRow(aboutRows, R.string.about_sources, getString(R.string.about_sources_value));
+        addDeviceRow(aboutRows, R.string.about_author, getString(R.string.about_author_value),
+                new View.OnClickListener() {
+                    public void onClick(View v) {
+                        startActivity(new Intent(Intent.ACTION_VIEW,
+                                Uri.parse(GITHUB_PROFILE_URL)));
+                    }
+                });
     }
 
     private void addDeviceRow(LinearLayout parent, int labelRes, String value) {
+        addDeviceRow(parent, labelRes, value, null);
+    }
+
+    private void addDeviceRow(LinearLayout parent, int labelRes, String value,
+                              final View.OnClickListener clickListener) {
         View row = getLayoutInflater().inflate(R.layout.item_device_row, parent, false);
+        Ui.applySystemFont(row);
         ((TextView) row.findViewById(R.id.deviceRowLabel)).setText(labelRes);
-        ((TextView) row.findViewById(R.id.deviceRowValue)).setText(value);
+        TextView valueText = (TextView) row.findViewById(R.id.deviceRowValue);
+        valueText.setText(value);
+        if (clickListener != null) {
+            valueText.setOnClickListener(clickListener);
+        }
         parent.addView(row);
     }
 
@@ -974,6 +926,64 @@ public class MainActivity extends Activity {
         return sb.toString();
     }
 
+    private void registerDownloadReceiver() {
+        downloadReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (intent == null || !DownloadManager.ACTION_DOWNLOAD_COMPLETE
+                        .equals(intent.getAction())) {
+                    return;
+                }
+                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                if (id < 0) {
+                    return;
+                }
+
+                DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                DownloadManager.Query query = new DownloadManager.Query().setFilterById(id);
+                Cursor cursor = dm.query(query);
+                if (cursor != null) {
+                    try {
+                        if (cursor.moveToFirst()) {
+                            int statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                            int status = cursor.getInt(statusIndex);
+                            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                                Uri uri = dm.getUriForDownloadedFile(id);
+                                if (uri != null) {
+                                    Intent install = new Intent(Intent.ACTION_VIEW);
+                                    install.setDataAndType(uri,
+                                            "application/vnd.android.package-archive");
+                                    install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    try {
+                                        startActivity(install);
+                                    } catch (Exception ignored) {
+                                        Ui.toast(MainActivity.this, R.string.source_open_failed);
+                                    }
+                                }
+                            }
+                        }
+                    } finally {
+                        cursor.close();
+                    }
+                }
+            }
+        };
+        registerReceiver(downloadReceiver,
+                new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (downloadReceiver != null) {
+            try {
+                unregisterReceiver(downloadReceiver);
+            } catch (Exception ignored) {
+            }
+            downloadReceiver = null;
+        }
+        super.onDestroy();
+    }
+
     // ---- Dialogs ----------------------------------------------------------------
 
     private void showSizedDialog(Dialog dialog, int width, int height) {
@@ -983,36 +993,5 @@ public class MainActivity extends Activity {
         window.setDimAmount(0.72f);
         dialog.show();
         window.setLayout(width, height);
-    }
-
-    private void showWelcomeDialog(final SharedPreferences prefs) {
-        final Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.dialog_welcome);
-        dialog.setCancelable(false);
-
-        TextView deviceText = (TextView) dialog.findViewById(R.id.welcomeDeviceText);
-        deviceText.setText(deviceInfo.toDisplayString());
-
-        dialog.findViewById(R.id.welcomeGuestButton).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                prefs.edit().putBoolean(KEY_WELCOME_SHOWN, true).commit();
-                dialog.dismiss();
-            }
-        });
-        dialog.findViewById(R.id.welcomeLoginButton).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                prefs.edit().putBoolean(KEY_WELCOME_SHOWN, true).commit();
-                dialog.dismiss();
-                Ui.toast(MainActivity.this, R.string.login_demo_toast);
-            }
-        });
-
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        int width = screenW - Ui.dp(this, 32);
-        if (width < Ui.dp(this, 200)) {
-            width = screenW;
-        }
-        showSizedDialog(dialog, width, WindowManager.LayoutParams.WRAP_CONTENT);
     }
 }

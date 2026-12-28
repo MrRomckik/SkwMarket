@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SkwMarket Basic</string>
+
+    <!-- Nagłówek -->
+    <string name="header_title">SkwMarket</string>
+    <string name="header_badge">Basic</string>
+    <string name="search_hint">Szukaj w katalogu</string>
+    <string name="menu_open">Otwórz menu</string>
+    <string name="greeting_default">Witamy w SkwMarket</string>
+    <string name="greeting_morning">Dzień dobry w SkwMarket</string>
+    <string name="greeting_day">Dobrego popołudnia w SkwMarket</string>
+    <string name="greeting_evening">Dobry wieczór w SkwMarket</string>
+    <string name="greeting_night">Dobrej nocy w SkwMarket</string>
+
+    <!-- Karty -->
+    <string name="tab_home">Główna</string>
+    <string name="tab_downloads">Pobrania</string>
+    <string name="tab_device">Urządzenie</string>
+
+    <!-- Menu -->
+    <string name="drawer_catalog">Katalog aplikacji</string>
+    <string name="drawer_categories">Kategorie aplikacji</string>
+
+    <!-- Typowe działania -->
+    <string name="button_install">Zainstaluj</string>
+    <string name="button_update">Zaktualizuj</string>
+    <string name="button_unavailable">Niedostępne</string>
+    <string name="button_installed">Zainstalowano</string>
+    <string name="button_update_all">Zaktualizuj wszystko · %1$d</string>
+    <string name="button_close">Zamknij</string>
+    <string name="source_download_started">Rozpoczęto pobieranie APK z oficjalnego źródła</string>
+    <string name="source_open_failed">Nie udało się otworzyć instalatora APK</string>
+    <string name="source_download_failed">Nie udało się pobrać APK bezpośrednio</string>
+    <string name="source_download_unavailable">Dla tej aplikacji nie ma jeszcze bezpośredniego linku do APK</string>
+    <string name="source_label">Źródło: %1$s</string>
+    <string name="source_download_button">Pobierz ze źródła</string>
+    <string name="source_download_done">APK pobrany, otwieranie instalatora</string>
+    <string name="catalog_remote_loaded">Katalog wczytany: F-Droid, archiwum i IzzyOnDroid</string>
+    <string name="catalog_loading">Ładowanie katalogu…</string>
+    <string name="catalog_loading_source">Łączenie ze źródłem: %1$s…</string>
+    <string name="catalog_source_connected">Połączono ze źródłem: %1$s · aplikacji ze źródeł: %2$d</string>
+    <string name="catalog_sources_failed">Nie udało się wczytać katalogu ze źródeł</string>
+
+    <!-- Katalog -->
+    <string name="catalog_title">Aplikacje</string>
+    <string name="catalog_count">Aplikacje: %1$d</string>
+    <string name="catalog_empty">Nic nie znaleziono. Spróbuj zmienić zapytanie lub kategorię.</string>
+    <string name="badge_ok">Zgodna</string>
+    <string name="badge_warn">Ostrzeżenia</string>
+    <string name="badge_bad">Niezgodna</string>
+    <string name="app_version_line">v%1$s · %2$s · Android %3$s+</string>
+    <string name="app_no_compatible_version">Brak zgodnej wersji</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_kb">%1$s KB</string>
+    <string name="catalog_older_only">Nowsze wersje są niezgodne z tym urządzeniem</string>
+
+    <string name="category_all">Wszystkie</string>
+    <string name="category_tools">Narzędzia</string>
+    <string name="category_games">Gry</string>
+    <string name="category_internet">Łączność</string>
+    <string name="category_media">Multimedia</string>
+    <string name="category_system">System</string>
+    <string name="category_other">Inne</string>
+
+    <!-- Przyczyny zgodności -->
+    <string name="reason_min_sdk">Wymaga nowszego Androida</string>
+    <string name="reason_max_sdk">Nie obsługuje Twojej wersji Androida</string>
+    <string name="reason_abi">Brak wersji dla procesora urządzenia</string>
+    <string name="reason_ram">Może zabraknąć pamięci RAM</string>
+    <string name="reason_gles">Wymaga nowszej wersji OpenGL ES</string>
+    <string name="reason_storage">Za mało wolnego miejsca</string>
+    <string name="reason_density">Niezoptymalizowana pod ekran urządzenia</string>
+    <string name="reason_crowd">Użytkownicy zgłaszają problemy na tym modelu</string>
+
+    <!-- Aktualizacje -->
+    <string name="updates_title">Aktualizacje</string>
+    <string name="updates_empty">Wszystko aktualne — brak aktualizacji</string>
+    <string name="updates_version_line">Zainstalowano %1$d → dostępna %2$d (v%3$s)</string>
+    <string name="update_meta_line">%1$s · Android %2$s+</string>
+    <string name="updates_skipped_title">Pominięto — nowsze wersje nie pasują do urządzenia</string>
+
+    <!-- Urządzenie -->
+    <string name="device_card_title">To urządzenie</string>
+    <string name="device_manufacturer">Producent</string>
+    <string name="device_model">Model</string>
+    <string name="device_android">Android</string>
+    <string name="device_api">API</string>
+    <string name="device_abi">Architektura</string>
+    <string name="device_screen">Ekran</string>
+    <string name="device_ram">RAM</string>
+    <string name="device_storage">Wolne</string>
+    <string name="unknown">—</string>
+    <string name="mb_value">%1$d MB</string>
+    <string name="dpi_value">%1$d dpi</string>
+
+    <!-- O aplikacji -->
+    <string name="about_title">O aplikacji</string>
+    <string name="about_version">Wersja</string>
+    <string name="about_sources">Źródła</string>
+    <string name="about_author">Autor</string>
+    <string name="about_version_value">SkwMarket Basic</string>
+    <string name="about_sources_value">F-Droid / 4PDA</string>
+    <string name="about_author_value">MrRomckik</string>
+
+    <!-- Karta aplikacji -->
+    <string name="details_meta">%1$s · %2$s</string>
+    <string name="details_compat_ok">Zgodna z tym urządzeniem</string>
+    <string name="details_compat_warn">Zgodna z ostrzeżeniami</string>
+    <string name="details_compat_bad">Niezgodna z tym urządzeniem</string>
+    <string name="details_version">Wersja %1$s (v%2$d) · %3$s · Android %4$s+</string>
+    <string name="details_no_version">Brak wersji zgodnej z tym urządzeniem</string>
+    <string name="details_versions_count">Wersji w katalogu: %1$d</string>
+    <string name="details_reviews_title">Opinie</string>
+    <string name="reviews_in_development">Opinie są w trakcie tworzenia</string>
+</resources>

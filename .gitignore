@@ -1,15 +1,33 @@
+# Gradle / build output
+.gradle/
+/build/
+/app/build/
+/core/build/
+/app/.gradle/
+/core/.gradle/
+.externalNativeBuild/
+.cxx/
+/captures/
+
+# IDE (Android Studio / IntelliJ IDEA)
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+
+# Local machine configuration
 local.properties
+
+# Release signing (never commit keys or passwords)
+keystore.properties
+/keystore/
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Built packages
+*.apk
+*.aab
+
+# OS files
+.DS_Store
+Thumbs.db

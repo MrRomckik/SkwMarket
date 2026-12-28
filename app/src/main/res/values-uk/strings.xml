@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SkwMarket Basic</string>
+
+    <!-- Шапка -->
+    <string name="header_title">SkwMarket</string>
+    <string name="header_badge">Basic</string>
+    <string name="search_hint">Пошук у каталозі</string>
+    <string name="menu_open">Відкрити меню</string>
+    <string name="greeting_default">Ласкаво просимо до SkwMarket</string>
+    <string name="greeting_morning">Доброго ранку в SkwMarket</string>
+    <string name="greeting_day">Доброго дня в SkwMarket</string>
+    <string name="greeting_evening">Доброго вечора в SkwMarket</string>
+    <string name="greeting_night">Доброї ночі в SkwMarket</string>
+
+    <!-- Вкладки -->
+    <string name="tab_home">Головна</string>
+    <string name="tab_downloads">Завантаження</string>
+    <string name="tab_device">Пристрій</string>
+
+    <!-- Меню -->
+    <string name="drawer_catalog">Каталог застосунків</string>
+    <string name="drawer_categories">Категорії застосунків</string>
+
+    <!-- Загальні дії -->
+    <string name="button_install">Встановити</string>
+    <string name="button_update">Оновити</string>
+    <string name="button_unavailable">Недоступно</string>
+    <string name="button_installed">Встановлено</string>
+    <string name="button_update_all">Оновити все · %1$d</string>
+    <string name="button_close">Закрити</string>
+    <string name="source_download_started">Завантаження APK розпочато з офіційного джерела</string>
+    <string name="source_open_failed">Не вдалося відкрити інсталятор APK</string>
+    <string name="source_download_failed">Не вдалося завантажити APK напряму</string>
+    <string name="source_download_unavailable">Для цього застосунку ще немає прямого APK-посилання</string>
+    <string name="source_label">Джерело: %1$s</string>
+    <string name="source_download_button">Завантажити з джерела</string>
+    <string name="source_download_done">APK завантажено, відкривається інсталятор</string>
+    <string name="catalog_remote_loaded">Каталог завантажено: F-Droid, архів та IzzyOnDroid</string>
+    <string name="catalog_loading">Завантаження каталогу…</string>
+    <string name="catalog_loading_source">Підключення джерела: %1$s…</string>
+    <string name="catalog_source_connected">Підключено джерело: %1$s · застосунків із джерел: %2$d</string>
+    <string name="catalog_sources_failed">Не вдалося завантажити каталог із джерел</string>
+
+    <!-- Каталог -->
+    <string name="catalog_title">Застосунки</string>
+    <string name="catalog_count">Застосунків: %1$d</string>
+    <string name="catalog_empty">Нічого не знайдено. Спробуйте змінити запит або категорію.</string>
+    <string name="badge_ok">Підходить</string>
+    <string name="badge_warn">Попередження</string>
+    <string name="badge_bad">Не підходить</string>
+    <string name="app_version_line">v%1$s · %2$s · Android %3$s+</string>
+    <string name="app_no_compatible_version">Немає відповідної версії</string>
+    <string name="size_mb">%1$s МБ</string>
+    <string name="size_kb">%1$s КБ</string>
+    <string name="catalog_older_only">Новіші версії несумісні з цим пристроєм</string>
+
+    <string name="category_all">Усі</string>
+    <string name="category_tools">Утиліти</string>
+    <string name="category_games">Ігри</string>
+    <string name="category_internet">Зв\'язок</string>
+    <string name="category_media">Мультимедіа</string>
+    <string name="category_system">Система</string>
+    <string name="category_other">Різне</string>
+
+    <!-- Причини сумісності -->
+    <string name="reason_min_sdk">Потрібна новіша версія Android</string>
+    <string name="reason_max_sdk">Не підтримує вашу версію Android</string>
+    <string name="reason_abi">Немає збірки для процесора пристрою</string>
+    <string name="reason_ram">Може не вистачити оперативної пам\'яті</string>
+    <string name="reason_gles">Потрібна новіша версія OpenGL ES</string>
+    <string name="reason_storage">Недостатньо вільного місця</string>
+    <string name="reason_density">Не оптимізовано під екран пристрою</string>
+    <string name="reason_crowd">Користувачі повідомляють про проблеми на цій моделі</string>
+
+    <!-- Оновлення -->
+    <string name="updates_title">Оновлення</string>
+    <string name="updates_empty">Усе актуально — оновлень немає</string>
+    <string name="updates_version_line">Встановлено %1$d → доступно %2$d (v%3$s)</string>
+    <string name="update_meta_line">%1$s · Android %2$s+</string>
+    <string name="updates_skipped_title">Пропущено — нові версії не підходять пристрою</string>
+
+    <!-- Пристрій -->
+    <string name="device_card_title">Цей пристрій</string>
+    <string name="device_manufacturer">Виробник</string>
+    <string name="device_model">Модель</string>
+    <string name="device_android">Android</string>
+    <string name="device_api">API</string>
+    <string name="device_abi">Архітектура</string>
+    <string name="device_screen">Екран</string>
+    <string name="device_ram">ОЗП</string>
+    <string name="device_storage">Вільно</string>
+    <string name="unknown">—</string>
+    <string name="mb_value">%1$d МБ</string>
+    <string name="dpi_value">%1$d dpi</string>
+
+    <!-- Про застосунок -->
+    <string name="about_title">Про застосунок</string>
+    <string name="about_version">Версія</string>
+    <string name="about_sources">Джерела</string>
+    <string name="about_author">Автор</string>
+    <string name="about_version_value">SkwMarket Basic</string>
+    <string name="about_sources_value">F-Droid / 4PDA</string>
+    <string name="about_author_value">MrRomckik</string>
+
+    <!-- Картка застосунку -->
+    <string name="details_meta">%1$s · %2$s</string>
+    <string name="details_compat_ok">Підходить цьому пристрою</string>
+    <string name="details_compat_warn">Підходить із попередженнями</string>
+    <string name="details_compat_bad">Не підходить цьому пристрою</string>
+    <string name="details_version">Версія %1$s (v%2$d) · %3$s · Android %4$s+</string>
+    <string name="details_no_version">Немає версії, сумісної з цим пристроєм</string>
+    <string name="details_versions_count">У каталозі версій: %1$d</string>
+    <string name="details_reviews_title">Відгуки</string>
+    <string name="reviews_in_development">Відгуки в розробці</string>
+</resources>

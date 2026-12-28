@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SkwMarket Basic</string>
+
+    <!-- Шапка -->
+    <string name="header_title">SkwMarket</string>
+    <string name="header_badge">Basic</string>
+    <string name="search_hint">Пошук па каталогу</string>
+    <string name="menu_open">Адкрыць меню</string>
+    <string name="greeting_default">Вітаем у SkwMarket</string>
+    <string name="greeting_morning">Добрай раніцы ў SkwMarket</string>
+    <string name="greeting_day">Добры дзень у SkwMarket</string>
+    <string name="greeting_evening">Добры вечар у SkwMarket</string>
+    <string name="greeting_night">Добрай ночы ў SkwMarket</string>
+
+    <!-- Укладкі -->
+    <string name="tab_home">Галоўная</string>
+    <string name="tab_downloads">Загрузкі</string>
+    <string name="tab_device">Прылада</string>
+
+    <!-- Меню -->
+    <string name="drawer_catalog">Каталог праграм</string>
+    <string name="drawer_categories">Катэгорыі праграм</string>
+
+    <!-- Агульныя дзеянні -->
+    <string name="button_install">Усталяваць</string>
+    <string name="button_update">Абнавіць</string>
+    <string name="button_unavailable">Недаступна</string>
+    <string name="button_installed">Усталявана</string>
+    <string name="button_update_all">Абнавіць усё · %1$d</string>
+    <string name="button_close">Закрыць</string>
+    <string name="source_download_started">Загрузка APK пачалася з афіцыйнай крыніцы</string>
+    <string name="source_open_failed">Не ўдалося адкрыць усталёўшчык APK</string>
+    <string name="source_download_failed">Не ўдалося спампаваць APK напрамую</string>
+    <string name="source_download_unavailable">Для гэтай праграмы пакуль няма простай APK-спасылкі</string>
+    <string name="source_label">Крыніца: %1$s</string>
+    <string name="source_download_button">Спампаваць з крыніцы</string>
+    <string name="source_download_done">APK спампаваны, адкрываецца ўсталёўшчык</string>
+    <string name="catalog_remote_loaded">Каталог загружаны: F-Droid, архіў і IzzyOnDroid</string>
+    <string name="catalog_loading">Загрузка каталога…</string>
+    <string name="catalog_loading_source">Падлучэнне крыніцы: %1$s…</string>
+    <string name="catalog_source_connected">Падключана крыніца: %1$s · праграм з крыніц: %2$d</string>
+    <string name="catalog_sources_failed">Не ўдалося загрузіць каталог з крыніц</string>
+
+    <!-- Каталог -->
+    <string name="catalog_title">Праграмы</string>
+    <string name="catalog_count">Праграм: %1$d</string>
+    <string name="catalog_empty">Нічога не знойдзена. Паспрабуйце змяніць запыт або катэгорыю.</string>
+    <string name="badge_ok">Падыходзіць</string>
+    <string name="badge_warn">Папярэджанні</string>
+    <string name="badge_bad">Не падыходзіць</string>
+    <string name="app_version_line">v%1$s · %2$s · Android %3$s+</string>
+    <string name="app_no_compatible_version">Няма адпаведнай версіі</string>
+    <string name="size_mb">%1$s МБ</string>
+    <string name="size_kb">%1$s КБ</string>
+    <string name="catalog_older_only">Навейшыя версіі несумяшчальныя з гэтай прыладай</string>
+
+    <string name="category_all">Усе</string>
+    <string name="category_tools">Утыліты</string>
+    <string name="category_games">Гульні</string>
+    <string name="category_internet">Сувязь</string>
+    <string name="category_media">Мультымедыа</string>
+    <string name="category_system">Сістэма</string>
+    <string name="category_other">Рознае</string>
+
+    <!-- Прычыны сумяшчальнасці -->
+    <string name="reason_min_sdk">Патрэбны навейшы Android</string>
+    <string name="reason_max_sdk">Не падтрымлівае вашу версію Android</string>
+    <string name="reason_abi">Няма зборкі для працэсара прылады</string>
+    <string name="reason_ram">Можа не хапіць аператыўнай памяці</string>
+    <string name="reason_gles">Патрэбна навейшая версія OpenGL ES</string>
+    <string name="reason_storage">Недастаткова вольнага месца</string>
+    <string name="reason_density">Не аптымізавана пад экран прылады</string>
+    <string name="reason_crowd">Карыстальнікі паведамляюць пра праблемы на гэтай мадэлі</string>
+
+    <!-- Абнаўленні -->
+    <string name="updates_title">Абнаўленні</string>
+    <string name="updates_empty">Усё актуальна — абнаўленняў няма</string>
+    <string name="updates_version_line">Усталявана %1$d → даступна %2$d (v%3$s)</string>
+    <string name="update_meta_line">%1$s · Android %2$s+</string>
+    <string name="updates_skipped_title">Прапушчана — новыя версіі не падыходзяць прыладзе</string>
+
+    <!-- Прылада -->
+    <string name="device_card_title">Гэтая прылада</string>
+    <string name="device_manufacturer">Вытворца</string>
+    <string name="device_model">Мадэль</string>
+    <string name="device_android">Android</string>
+    <string name="device_api">API</string>
+    <string name="device_abi">Архітэктура</string>
+    <string name="device_screen">Экран</string>
+    <string name="device_ram">АЗП</string>
+    <string name="device_storage">Вольна</string>
+    <string name="unknown">—</string>
+    <string name="mb_value">%1$d МБ</string>
+    <string name="dpi_value">%1$d dpi</string>
+
+    <!-- Пра праграму -->
+    <string name="about_title">Пра праграму</string>
+    <string name="about_version">Версія</string>
+    <string name="about_sources">Крыніцы</string>
+    <string name="about_author">Аўтар</string>
+    <string name="about_version_value">SkwMarket Basic</string>
+    <string name="about_sources_value">F-Droid / 4PDA</string>
+    <string name="about_author_value">MrRomckik</string>
+
+    <!-- Картка праграмы -->
+    <string name="details_meta">%1$s · %2$s</string>
+    <string name="details_compat_ok">Падыходзіць гэтай прыладзе</string>
+    <string name="details_compat_warn">Падыходзіць з папярэджаннямі</string>
+    <string name="details_compat_bad">Не падыходзіць гэтай прыладзе</string>
+    <string name="details_version">Версія %1$s (v%2$d) · %3$s · Android %4$s+</string>
+    <string name="details_no_version">Няма версіі, сумяшчальнай з гэтай прыладай</string>
+    <string name="details_versions_count">У каталозе версій: %1$d</string>
+    <string name="details_reviews_title">Водгукі</string>
+    <string name="reviews_in_development">Водгукі ў распрацоўцы</string>
+</resources>

@@ -138,30 +138,18 @@
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/detailReviewsCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/detailGuestNote"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="@string/details_guest_note"
-                android:textColor="@color/accent_light"
-                android:textSize="11sp" />
-
-            <LinearLayout
-                android:id="@+id/detailReviewsList"
+                android:id="@+id/detailReviewsPlaceholder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="vertical" />
+                android:background="@drawable/bg_info_box"
+                android:padding="12dp"
+                android:text="@string/reviews_in_development"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 

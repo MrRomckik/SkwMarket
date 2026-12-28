@@ -34,8 +34,9 @@
         </LinearLayout>
 
         <TextView
-            style="@style/DemoNote"
-            android:text="@string/catalog_demo_note" />
+            android:id="@+id/catalogStatus"
+            style="@style/Note"
+            android:text="@string/catalog_loading" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -91,6 +92,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
+
+        <ProgressBar
+            android:id="@+id/catalogProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:indeterminate="true" />
 
         <TextView
             android:id="@+id/catalogEmpty"

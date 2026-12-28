@@ -1,27 +1,85 @@
 package com.skwayzi.skwmarket;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.skwayzi.skwmarket.core.compat.Verdict;
 
-/** Small view helpers for the Legacy client sketch. */
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Small view helpers for the Legacy client. */
 @SuppressWarnings("deprecation")
 final class Ui {
 
-    private static final int[][] ICON_GRADIENTS = {
-            {0xFF5B16B5, 0xFFD46BFF},
-            {0xFF1E5AA8, 0xFF33B5E5},
-            {0xFF4B6B00, 0xFF99CC00},
-            {0xFF8A5A00, 0xFFFFBB33},
-            {0xFF8E1B4F, 0xFFFF5C8A},
-            {0xFF1F6F6A, 0xFF4DD0C8},
-            {0xFF3E5BB5, 0xFF8AA6FF}
+    private static final int[] ICON_COLORS = {
+            0xFF757575,
+            0xFF2F628F,
+            0xFF55743A,
+            0xFF9A6A18,
+            0xFF8F3C61,
+            0xFF2D7771,
+            0xFF4A5FA5
     };
 
+    private static final String[] ROBOTO_FILES = {
+            "Roboto-Regular.ttf", "Roboto-Bold.ttf",
+            "Roboto-Italic.ttf", "Roboto-BoldItalic.ttf"
+    };
+    private static final Map<Integer, Typeface> SYSTEM_TYPEFACES =
+            new HashMap<Integer, Typeface>();
+
     private Ui() {
+    }
+
+    /** Forces standard sans-serif (Roboto where present) regardless of a custom device font. */
+    static Typeface systemTypeface(int style) {
+        final int key = style & (Typeface.BOLD | Typeface.ITALIC);
+        synchronized (SYSTEM_TYPEFACES) {
+            Typeface cached = SYSTEM_TYPEFACES.get(Integer.valueOf(key));
+            if (cached != null) {
+                return cached;
+            }
+            Typeface created = null;
+            try {
+                File file = new File("/system/fonts/" + ROBOTO_FILES[key]);
+                if (file.exists()) {
+                    created = Typeface.createFromFile(file);
+                }
+            } catch (Throwable ignored) {
+            }
+            if (created == null) {
+                created = Typeface.create(Typeface.SANS_SERIF, key);
+            }
+            SYSTEM_TYPEFACES.put(Integer.valueOf(key), created);
+            return created;
+        }
+    }
+
+    /** Applies the standard system sans-serif typeface to every TextView in a view tree. */
+    static void applySystemFont(View view) {
+        if (view == null) {
+            return;
+        }
+        if (view instanceof TextView) {
+            TextView text = (TextView) view;
+            Typeface current = text.getTypeface();
+            int style = current == null ? Typeface.NORMAL : current.getStyle();
+            text.setTypeface(systemTypeface(style));
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            int count = group.getChildCount();
+            for (int i = 0; i < count; i++) {
+                applySystemFont(group.getChildAt(i));
+            }
+        }
     }
 
     static int dp(Context context, float value) {
@@ -32,12 +90,12 @@ final class Ui {
         Toast.makeText(context, stringRes, Toast.LENGTH_SHORT).show();
     }
 
-    /** Paints a rounded gradient tile with the first letter of the app name. */
+    /** Paints a restrained app icon tile with the first letter of the app name. */
     static void styleAppIcon(Context context, TextView view, String name, String key) {
-        int index = (key.hashCode() & 0x7FFFFFFF) % ICON_GRADIENTS.length;
-        GradientDrawable drawable = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, ICON_GRADIENTS[index]);
-        drawable.setCornerRadius(dp(context, 12));
+        int index = (key.hashCode() & 0x7FFFFFFF) % ICON_COLORS.length;
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(ICON_COLORS[index]);
+        drawable.setCornerRadius(dp(context, 6));
         view.setBackgroundDrawable(drawable);
         view.setText(initial(name));
     }

@@ -32,10 +32,6 @@
         </LinearLayout>
 
         <TextView
-            style="@style/DemoNote"
-            android:text="@string/updates_demo_note" />
-
-        <TextView
             android:id="@+id/updatesEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
